@@ -1,0 +1,38 @@
+{
+  "nota": "Packs de REGALO para una sola cuenta. Solo los lee TIKLIVEauto para Mac beta 3 (y las versiones nuevas). La 1.5.0 de Windows no lee este archivo. Sin la llave (Firebase regalos/<id>, solo para la cuenta que lo tiene en packsRegalo) el .tlpack no sirve.",
+  "packs": [
+    {
+      "id": "p-ninja",
+      "nombre": "Ninja",
+      "emoji": "🥷",
+      "pack": true,
+      "soloRegalo": true,
+      "requierePremium": false,
+      "descripcion": "7 animaciones ninja que salen solas en tus batallas: guante, x2, x3, snipe, tap tap, gracias por tu Quiéreme y gracias por compartir el LIVE.",
+      "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/p-ninja.tlpack",
+      "tamano": 127507048,
+      "sha256": "ab6f29edb75396fcbcd9c896926d3f9aef65e398459fae4a12125cc23ac0e4b9",
+      "potenciadores": {
+        "guante": "tem_p-ninja_guante.webm",
+        "x2": "tem_p-ninja_x2.webm",
+        "x3": "tem_p-ninja_x3.webm",
+        "snipe": "tem_p-ninja_snipe.webm"
+      },
+      "eventos": [
+        { "nombre": "Quiéreme", "disparador": "regalo", "valor": "Heart Me, Quiéreme", "archivo": "tem_p-ninja_quiereme.webm" },
+        { "nombre": "Tap Tap", "disparador": "likes", "valor": "300", "archivo": "tem_p-ninja_tap_tap.webm" },
+        { "nombre": "Snipe", "disparador": "comando", "valor": "!snipe", "archivo": "tem_p-ninja_snipe.webm" },
+        { "nombre": "Compartir el LIVE", "disparador": "compartir", "valor": "", "archivo": "tem_p-ninja_compartir.webm" }
+      ],
+      "archivos": [
+        { "archivo": "tem_p-ninja_guante.webm", "nombre": "GUANTE!", "cuando": "Te tiran un guante" },
+        { "archivo": "tem_p-ninja_x2.webm", "nombre": "X2", "cuando": "Se activa el x2" },
+        { "archivo": "tem_p-ninja_x3.webm", "nombre": "X3", "cuando": "Se activa el x3" },
+        { "archivo": "tem_p-ninja_snipe.webm", "nombre": "SNIPE!", "cuando": "Snipe o !snipe en el chat" },
+        { "archivo": "tem_p-ninja_tap_tap.webm", "nombre": "TAP TAP", "cuando": "Cada 300 likes" },
+        { "archivo": "tem_p-ninja_quiereme.webm", "nombre": "QUIÉREME", "cuando": "Te mandan un Quiéreme (Heart Me)" },
+        { "archivo": "tem_p-ninja_compartir.webm", "nombre": "COMPARTIR LIVE", "cuando": "Alguien comparte tu LIVE" }
+      ]
+    }
+  ]
+}
