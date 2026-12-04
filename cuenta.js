@@ -11,6 +11,12 @@ document.getElementById('anio').textContent = new Date().getFullYear();
 const urlDescarga = () => CFG.github.usuario && CFG.github.usuario !== 'PEGAR_AQUI'
   ? `https://github.com/${CFG.github.usuario}/${CFG.github.repositorio}/releases/latest/download/TIKLIVEauto-Setup.exe`
   : '#';
+// 🍎 Mac (beta): Pre-release fijo "mac" con nombres fijos, así el link no cambia en cada versión
+// y la versión de Windows sigue siendo la "Latest" (la que usa la actualización automática).
+const urlMac = (archivo) => CFG.github.usuario && CFG.github.usuario !== 'PEGAR_AQUI'
+  ? `https://github.com/${CFG.github.usuario}/${CFG.github.repositorio}/releases/download/mac/${archivo}`
+  : '#';
+const ES_MAC = /^Mac/i.test(navigator.platform || '') && !(navigator.maxTouchPoints > 1); // Mac de escritorio (no iPad)
 
 // ---------- Vuelta de Mercado Pago: guarda el número de suscripción ----------
 // Mercado Pago devuelve a esta página con ?preapproval_id=XXXX. Se guarda en el navegador
@@ -105,7 +111,22 @@ function pintarZona(u, datos) {
   const url = urlDescarga();
   $('#b-descargar').href = url;
   if (url === '#') { $('#b-descargar').onclick = (e) => { e.preventDefault(); alert(T('La descarga todavía no está publicada.')); }; }
+  pintarMac();
   avisoCelular(url);
+}
+
+// 🍎 Botones de Mac. Si entra desde una Mac, la tarjeta de Mac va primero.
+function pintarMac() {
+  const caja = $('#caja-mac');
+  if (!caja) return;
+  $('#b-mac-m').href = urlMac('TIKLIVEauto-Mac-chipM.dmg');
+  $('#b-mac-intel').href = urlMac('TIKLIVEauto-Mac-Intel.dmg');
+  if (ES_MAC && !caja.dataset.arriba) {
+    caja.dataset.arriba = '1';
+    const grilla = document.querySelector('#vista-zona .grilla2');
+    if (grilla) { grilla.parentNode.insertBefore(caja, grilla); caja.style.margin = '0 0 18px'; }
+    $('#b-descargar').classList.remove('principal'); // en la Mac, el de Windows queda en segundo plano
+  }
 }
 
 // En el celular no se baja el instalador de Windows: se explica qué hacer
@@ -116,9 +137,10 @@ function avisoCelular(url) {
   if (!esCel || !caja || caja.dataset.cel) return;
   caja.dataset.cel = '1';
   $('#b-descargar').classList.add('oculto');
+  if ($('#caja-mac')) $('#caja-mac').classList.add('oculto'); // en el celular tampoco se bajan los de Mac
   const d = document.createElement('div');
   d.innerHTML = `
-    <p style="margin-bottom:14px">${T('📱 <b>Estás en un celular.</b> El programa se instala en una <b>PC con Windows</b>. Entrá a esta misma página desde tu PC, con esta cuenta, y descargalo ahí.')}</p>
+    <p style="margin-bottom:14px">${T('📱 <b>Estás en un celular.</b> El programa se instala en una <b>computadora con Windows o Mac</b>. Entrá a esta misma página desde tu computadora, con esta cuenta, y descargalo ahí.')}</p>
     <button class="boton principal" type="button" id="b-copiar-link" style="width:100%;justify-content:center">${T('🔗 Copiar el link para abrirlo en la PC')}</button>
     <a class="boton" href="celular.html" style="width:100%;justify-content:center;margin-top:10px">${T('🎛️ Usar la botonera en el celular')}</a>
     <small style="display:block;margin-top:10px"><a href="${url}">${T('Descargar igual el instalador de Windows')}</a></small>`;

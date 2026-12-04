@@ -1,0 +1,50 @@
+TIKLIVEauto PARA MAC (versión de prueba, beta)
+==============================================
+Hace falta macOS 12 o más nuevo.
+Se baja desde tu cuenta: https://agrogrowshopuy-eng.github.io/tikliveauto/cuenta.html
+
+¿Cuál archivo bajo? Menú de la manzana (arriba a la izquierda) -> "Acerca de esta Mac":
+  - Chip Apple M1, M2, M3...  -> TIKLIVEauto-Mac-chipM.dmg   (botón "Mac (chip M)")
+  - Procesador Intel          -> TIKLIVEauto-Mac-Intel.dmg   (botón "Mac (Intel)")
+
+
+1) INSTALAR
+1. Doble clic en el .dmg que bajaste.
+2. Arrastrá TIKLIVEauto a la carpeta Aplicaciones ("Applications").
+
+
+2) ABRIRLO LA PRIMERA VEZ
+La Mac lo va a frenar porque todavía no tiene la firma paga de Apple. Es normal.
+1. Abrí TIKLIVEauto desde Aplicaciones. Sale un aviso: tocá "Aceptar" o "Listo".
+   NO toques "Mover al basurero".
+2. Menú de la manzana -> Ajustes del Sistema -> Privacidad y seguridad.
+   (En macOS 12: Preferencias del Sistema -> Seguridad y privacidad -> General.)
+3. Bajá hasta donde nombra a TIKLIVEauto y tocá "Abrir de todos modos".
+4. Poné la contraseña de tu Mac y tocá "Abrir".
+
+PLAN B: si dice "está dañada"
+La Terminal es un programa de la Mac donde se escriben órdenes. Hacelo solo con
+el TIKLIVEauto que bajaste de la página de tu cuenta, ya puesto en Aplicaciones.
+1. Apretá Cmd (tecla ⌘) + barra espaciadora, escribí Terminal y apretá Enter.
+2. Copiá esta línea entera (Cmd + C):
+
+xattr -cr /Applications/TIKLIVEauto.app
+
+3. Clic adentro de la Terminal, pegala (Cmd + V) y apretá Enter.
+4. Si no dice nada, salió bien. Cerrá la Terminal y abrí TIKLIVEauto.
+   Si dice "No such file or directory": TIKLIVEauto no está en Aplicaciones.
+   Si dice "Operation not permitted": borralo, arrastralo de nuevo y repetí.
+
+
+3) ENTRAR
+Entrá con tu cuenta de TIKLIVEauto (la misma de la página web).
+Si algo no anda: en el Centro de control tocá "🍎 Revisar mi Mac", después
+"Copiar resultado para Gonzalo" y mandáselo por WhatsApp.
+
+
+4) VERSIONES NUEVAS
+En la Mac no se instala sola. Cuando sale una nueva, el programa te avisa.
+1. Apagá TIKLIVEauto.
+2. Bajá el .dmg otra vez desde tu cuenta (el mismo botón de siempre).
+3. Arrastralo a Aplicaciones y tocá "Reemplazar". Tus datos no se pierden.
+   La Mac puede volver a pedirte los permisos (paso 2).
