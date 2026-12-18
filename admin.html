@@ -97,6 +97,45 @@
         <button class="oro" id="b-regalo-llave" type="button">Guardar llave</button>
       </div>
     </details>
+    <!-- 👑 17-12-2026: PLAN ELITE (oculto: no se vende ni se muestra en ningún lado; lo pone solo el dueño acá).
+         Elite = todo lo Premium + el programa personalizado del streamer (su pack cifrado de regalo, diseño, decoración, los dos enlaces).
+         Guarda en la ficha: elitePack, eliteTipo ('regalo' | 'mensual' | 'anual'), eliteHasta, y suma el pack a packsRegalo (para la llave). -->
+    <details class="buscar" id="caja-elite" style="padding:10px 12px;max-width:640px;margin-bottom:12px">
+      <summary><b>👑 Elite</b> <small id="estado-elite"></small></summary>
+      <p style="margin:8px 0;font-size:13px;opacity:.85">Elite = todo lo Premium + su programa personalizado. <b>De regalo</b>: para siempre (solo se apaga si bloqueás la cuenta). <b>Pago</b>: mensual o anual; si vence, se le apaga lo Elite y queda con el plan que tenga, sin borrarle nada. La llave del pack se guarda en "🎁 Regalar pack".</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="elite-pack" list="elite-packs" placeholder="Pack Elite (ej. p-nombre)" style="width:190px">
+        <datalist id="elite-packs"></datalist>
+        <input id="elite-email" type="email" placeholder="Correo de la cuenta" style="flex:1;min-width:220px">
+        <button class="boton chico" id="b-elite-buscar" type="button">🔎 Buscar</button>
+      </div>
+      <div id="elite-ficha" style="margin-top:10px;font-size:14px"></div>
+    </details>
+    <!-- 🔑 18-12-2026: CÓDIGOS ELITE. El cliente entra con un código (ELITE-XXXX-XXXX-XXXX), sin correo ni contraseña.
+         Por dentro es una cuenta oculta "elite-xxxx@codigo.tikliveauto.app" cuya contraseña es el código entero.
+         El código se muestra UNA sola vez (no se guarda en ningún lado): si se pierde, se anula y se crea otro. -->
+    <details class="buscar" id="caja-codigos" style="padding:10px 12px;max-width:980px;margin-bottom:12px">
+      <style>#caja-codigos td { vertical-align: top; } #caja-codigos .acciones button, #caja-codigos .chip { white-space: nowrap; } #caja-codigos .acciones { flex-direction: column; align-items: flex-start; }</style>
+      <summary><b>🔑 Códigos Elite</b> <small id="estado-codigos"></small></summary>
+      <p style="margin:8px 0;font-size:13px;opacity:.85">El cliente pone el código en "🔑 Tengo un código Elite" y entra sin correo. Sirve en <b>2 PCs</b> como máximo. <b>Liberar</b> borra sus PCs para que pueda entrar en otras. <b>Anular</b> le apaga lo Elite al instante (el pack no abre); <b>Reactivar</b> lo vuelve a prender.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="cod-pack" list="elite-packs" placeholder="Pack Elite (ej. p-nombre)" style="width:190px">
+        <input id="cod-nombre" placeholder="Para quién (ej. nombre del cliente)" style="flex:1;min-width:180px" maxlength="60">
+        <select id="cod-tipo"><option value="regalo">De regalo (para siempre)</option><option value="mensual">Pago: 1 mes</option><option value="anual">Pago: 1 año</option></select>
+        <button class="boton chico oro" id="b-cod-crear" type="button">🔑 Crear código Elite</button>
+      </div>
+      <div id="cod-nuevo" class="oculto" style="margin-top:12px;padding:14px;border-radius:12px;border:2px dashed var(--oro,#ffb300);background:#ffb30014">
+        <div style="font-size:13px">✅ Código creado para <b id="cod-nuevo-quien"></b>. <b>Copialo ahora</b>: por seguridad no se guarda y no se puede volver a ver.</div>
+        <div id="cod-nuevo-txt" style="font:900 28px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.06em;margin:8px 0;user-select:all"></div>
+        <button class="boton chico" type="button" id="b-cod-copiar">📋 Copiar código</button>
+        <button class="boton chico" type="button" id="b-cod-copiar-msj">💬 Copiar mensaje para el cliente</button>
+        <button class="boton chico" type="button" id="b-cod-cerrar">Listo, ya lo guardé</button>
+      </div>
+      <div class="tabla" style="margin-top:12px"><table>
+        <thead><tr><th>Código</th><th>Para quién / pack</th><th>PCs</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="cod-filas"><tr><td colspan="5">Cargando…</td></tr></tbody>
+      </table></div>
+    </details>
     <input class="buscar" id="buscar" placeholder="🔎 Buscar por email o nombre…">
     <div class="aviso msg" id="aviso"></div>
     <div class="tabla"><table>
@@ -126,9 +165,17 @@
   function avisar(t, bien = false) { const a = $('#aviso'); a.textContent = t; a.className = 'aviso msg' + (t ? (bien ? ' bien' : ' mal') : ''); }
 
   let usuarios = [];
+  // 👑 cómo está el Elite de una cuenta
+  function eliteDe(u) {
+    const tipo = ['regalo', 'mensual', 'anual'].includes(u.eliteTipo) ? u.eliteTipo : '';
+    if (!u.elitePack || !tipo) return { tiene: false, alDia: false };
+    const alDia = !u.bloqueado && (tipo === 'regalo' || u.eliteHasta > Date.now());
+    return { tiene: true, alDia, pack: u.elitePack, tipo, hasta: tipo === 'regalo' ? 0 : u.eliteHasta };
+  }
   function planDe(u) {
     const ahora = Date.now();
     if (u.bloqueado) return { cod: 'bloq', txt: '🚫 Bloqueado', vence: 0 };
+    const e = eliteDe(u); if (e.alDia) return { cod: 'premium', txt: e.tipo === 'regalo' ? '👑 Elite (regalo)' : '👑 Elite', vence: e.hasta };
     if (u.premiumHasta > ahora) return { cod: 'premium', txt: '⭐ Premium', vence: u.premiumHasta };
     if (u.pruebaHasta > ahora) return { cod: 'prueba', txt: '🎁 Prueba', vence: u.pruebaHasta };
     return { cod: 'gratis', txt: 'Gratis', vence: 0 };
@@ -173,10 +220,15 @@
         return { id: d.id, email: x.email || '', nombre: x.nombre || '', creado: ms(x.creado), pruebaHasta: ms(x.pruebaHasta), premiumHasta: ms(x.premiumHasta),
           ultimaVez: ms(x.ultimaVez), version: x.version || '', bloqueado: !!x.bloqueado, aviso: x.aviso || '',
           temporadas: Array.isArray(x.temporadas) ? x.temporadas : [], plan: x.plan || '',
-          packsRegalo: Array.isArray(x.packsRegalo) ? x.packsRegalo : [] };
+          packsRegalo: Array.isArray(x.packsRegalo) ? x.packsRegalo : [],
+          elitePack: x.elitePack || '', eliteTipo: x.eliteTipo || '', eliteHasta: ms(x.eliteHasta),
+          pcs: x.pcs && typeof x.pcs === 'object' ? x.pcs : {}, pcActiva: x.pcActiva || '', sinCorreo: !!x.sinCorreo, codigo: x.codigo || '' };
       }).sort((a, b) => b.creado - a.creado);
       pintar();
       if ($('#regalo-email').value.trim()) fichaRegalo();
+      if ($('#elite-email').value.trim()) fichaElite();
+      pintarCodigos();
+      const elites = usuarios.filter((u) => eliteDe(u).alDia).length; $('#estado-elite').textContent = elites ? `— ${elites} cuenta${elites === 1 ? '' : 's'} Elite` : '';
     } catch (e) {
       $('#filas').innerHTML = '';
       avisar(e.code === 'permission-denied' ? 'Esta cuenta no es la de administrador.' : 'No se pudo leer: ' + e.message);
@@ -195,7 +247,7 @@
     $('#filas').innerHTML = lista.length ? lista.map((u) => {
       const p = planDe(u);
       return `<tr data-id="${esc(u.id)}">
-        <td><b>${esc(u.email)}</b><small>${esc(u.nombre) || '—'} · registrado ${fecha(u.creado)}</small>${u.packsRegalo.length ? `<small>🎁 Regalos: ${u.packsRegalo.map(esc).join(', ')}</small>` : ''}</td>
+        <td><b>${u.sinCorreo ? '🔑 ' + esc(u.codigo) + '-…' : esc(u.email)}</b><small>${esc(u.nombre) || '—'} · registrado ${fecha(u.creado)}</small>${u.packsRegalo.length ? `<small>🎁 Regalos: ${u.packsRegalo.map(esc).join(', ')}</small>` : ''}</td>
         <td><span class="chip ${p.cod === 'bloq' ? 'bloq' : p.cod}">${p.txt}</span></td>
         <td>${fecha(p.vence)}</td>
         <td>${hace(u.ultimaVez)}<small>${u.version ? 'versión ' + esc(u.version) : ''}</small></td>
@@ -216,7 +268,7 @@
     try {
       await F.updateDoc(F.doc(db, 'usuarios', u.id), cambios);
       await cargar();
-      avisar('✔ ' + texto + ' — ' + u.email, true); // después de recargar (antes el mensaje se borraba al recargar)
+      avisar('✔ ' + texto + (u.sinCorreo ? '' : ' — ' + u.email), true); // después de recargar (antes el mensaje se borraba al recargar)
     } catch (e) { avisar('No se pudo guardar: ' + e.message); }
   }
 
@@ -257,6 +309,7 @@
     $('#regalo-pack').innerHTML = regalos.map((t) => `<option value="${esc(t.id)}">${esc(t.emoji || '🎁')} ${esc(t.nombre)} (${esc(t.id)})</option>`).join('') || '<option value="">No hay packs de regalo</option>';
     const faltan = [];
     for (const t of regalos) { try { const d = await F.getDoc(F.doc(db, 'regalos', t.id)); if (!d.exists() || !d.data().llave) faltan.push(t.nombre); } catch { faltan.push(t.nombre + ' (¿publicaste la regla de regalos?)'); } }
+    cargarElites();
     $('#estado-regalo').textContent = !regalos.length ? '' : faltan.length ? `— ⚠️ falta la llave de: ${faltan.join(', ')}` : '— ✅ llaves guardadas';
   }
   // Busca por correo SIN importar mayúsculas y minúsculas (y sin espacios de más)
@@ -301,6 +354,139 @@
       await guardar(u, cambios, `Prueba hasta el ${fecha(hasta)}`);
     }
   });
+  // ---------- 👑 ELITE (17-12-2026) ----------
+  function fichaElite() {
+    const email = $('#elite-email').value, caja = $('#elite-ficha');
+    if (!email.trim()) { caja.innerHTML = ''; return; }
+    const hallados = usuarios.filter((u) => mismoCorreo(u.email, email));
+    if (!hallados.length) { caja.innerHTML = `<p class="aviso mal">No hay ninguna cuenta con el correo <b>${esc(email.trim())}</b>. Tiene que haber entrado una vez al programa o a la web.</p>`; return; }
+    caja.innerHTML = hallados.map((u) => {
+      const e = eliteDe(u), p = planDe(u);
+      const ahora = !e.tiene ? 'no es Elite' : `${esc(e.pack)} · ${e.tipo === 'regalo' ? 'de regalo, para siempre' : (e.tipo === 'anual' ? 'pago anual' : 'pago mensual') + (e.alDia ? ' hasta el ' : ' · VENCIÓ el ') + fecha(e.hasta)}${u.bloqueado ? ' · 🚫 cuenta bloqueada' : ''}`;
+      return `<div class="tarjeta" data-uid="${esc(u.id)}" style="padding:12px;margin-top:8px">
+        <b>${esc(u.email)}</b> <small style="color:var(--suave)">· ${esc(u.nombre) || '—'} · ${u.version ? 'versión ' + esc(u.version) : 'sin versión anotada'}</small><br>
+        Plan: <span class="chip ${p.cod === 'bloq' ? 'bloq' : p.cod}">${p.txt}</span> · Premium hasta: <b>${fecha(u.premiumHasta)}</b><br>
+        Elite: <b>${ahora}</b>
+        ${e.tiene ? pcsElite(u) : ''}
+        <div class="acciones" style="margin-top:8px">
+          <button class="oro" data-e="regalo">👑 Elite de regalo (para siempre)</button>
+          <button class="oro" data-e="mensual">👑 Elite pago: +1 mes</button>
+          <button class="oro" data-e="anual">👑 Elite pago: +1 año</button>
+          ${e.tiene ? '<button class="rojo" data-e="quitar">Quitar Elite</button>' : ''}
+        </div></div>`;
+    }).join('');
+  }
+  // 🔒 17-12-2026: PCs registradas de una cuenta Elite (máximo 2, una sola en uso). Borrar una deja lugar para otra.
+  function pcsElite(u) {
+    const pcs = Object.entries(u.pcs || {});
+    if (!pcs.length) return '<div style="margin-top:6px"><small style="color:var(--suave)">💻 Todavía no registró ninguna PC.</small></div>';
+    return '<div style="margin-top:6px">💻 PCs registradas (' + pcs.length + ' de 2):' + pcs.map(([id, v]) =>
+      `<div style="margin:4px 0 0 14px">• <b>${esc(v && v.nombre || 'PC')}</b> <small style="color:var(--suave)">· desde ${v && v.alta ? fecha(v.alta.toMillis ? v.alta.toMillis() : v.alta) : '—'}${u.pcActiva === id ? ' · <b style="color:var(--ok,#5d5)">en uso</b>' : ''}</small>
+        <button class="rojo chico" data-e="pc" data-pc="${esc(id)}" style="padding:2px 8px;font-size:12px">Borrar</button></div>`).join('') + '</div>';
+  }
+  async function cargarElites() {
+    const lista = regalos.filter((t) => t.elite);
+    $('#elite-packs').innerHTML = lista.map((t) => `<option value="${esc(t.id)}">${esc(t.nombre)}</option>`).join('');
+    if (!$('#elite-pack').value && lista.length === 1) $('#elite-pack').value = lista[0].id;
+    if (!$('#cod-pack').value && lista.length === 1) $('#cod-pack').value = lista[0].id;
+  }
+  $('#b-elite-buscar').onclick = fichaElite;
+  $('#elite-email').addEventListener('keydown', (e) => { if (e.key === 'Enter') fichaElite(); });
+  $('#elite-ficha').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button[data-e]'); if (!b) return;
+    const u = usuarios.find((x) => x.id === b.closest('[data-uid]').dataset.uid); if (!u) return;
+    const e = eliteDe(u), que = b.dataset.e;
+    if (que === 'pc') {
+      const id = b.dataset.pc, n = (u.pcs && u.pcs[id] && u.pcs[id].nombre) || 'PC';
+      if (!confirm(`¿Borrar la PC "${n}" de ${u.email}? En esa PC lo Elite se apaga en menos de 5 minutos y queda lugar para registrar otra.`)) return;
+      return guardar(u, { ['pcs.' + id]: F.deleteField(), ...(u.pcActiva === id ? { pcActiva: F.deleteField() } : {}) }, `PC "${n}" borrada`);
+    }
+    if (que === 'quitar') {
+      if (!confirm(`¿Quitarle el Elite (${e.pack}) a ${u.email}? Se le apaga su programa personalizado.`)) return;
+      return guardar(u, { elitePack: F.deleteField(), eliteTipo: F.deleteField(), eliteHasta: F.deleteField(), pcs: F.deleteField(), pcActiva: F.deleteField(), packsRegalo: F.arrayRemove(e.pack) }, 'Elite quitado');
+    }
+    const pack = $('#elite-pack').value.trim();
+    if (!/^[a-z0-9-]{2,40}$/.test(pack)) return avisar('Escribí o elegí el pack Elite (ej. p-nombre).');
+    if (regalos.length && !regalos.some((t) => t.id === pack && t.elite)) { if (!confirm(`"${pack}" no figura como pack Elite en packs-regalo.json. ¿Guardarlo igual?`)) return; }
+    if (e.tiene && e.pack !== pack && !confirm(`Esta cuenta ya es Elite con ${e.pack}. ¿Cambiarla a ${pack}?`)) return;
+    if (que === 'regalo') return guardar(u, { elitePack: pack, eliteTipo: 'regalo', eliteHasta: null, packsRegalo: F.arrayUnion(pack) }, `👑 Elite de regalo (${pack}), para siempre`);
+    // pago: si ya lo tiene al día, se suma al final; si no, desde hoy
+    const desde = e.tiene && e.tipo !== 'regalo' && e.pack === pack && e.hasta > Date.now() ? e.hasta : Date.now();
+    const hasta = new Date(desde); if (que === 'anual') hasta.setFullYear(hasta.getFullYear() + 1); else hasta.setMonth(hasta.getMonth() + 1);
+    return guardar(u, { elitePack: pack, eliteTipo: que, eliteHasta: F.Timestamp.fromDate(hasta), packsRegalo: F.arrayUnion(pack) }, `👑 Elite ${que} (${pack}) hasta el ${fecha(hasta.getTime())}`);
+  });
+  // ---------- 🔑 CÓDIGOS ELITE (18-12-2026) ----------
+  const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I, que se confunden
+  const bloque = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (x) => LETRAS[x % 32]).join('');
+  // Para crear la cuenta oculta se usa una "segunda app" de Firebase: así vos seguís adentro como administrador
+  // (crear una cuenta con la app principal te sacaría y te dejaría entrado como el cliente).
+  let authCodigos = null;
+  const appCodigos = () => authCodigos || (authCodigos = A.getAuth(initializeApp(CFG.firebaseConfig, 'codigos-elite')));
+  let codigoMostrado = null;
+  function pintarCodigos() {
+    const lista = usuarios.filter((u) => u.sinCorreo).sort((a, b) => b.creado - a.creado);
+    const activos = lista.filter((u) => !u.bloqueado).length;
+    $('#estado-codigos').textContent = lista.length ? `— ${activos} activo${activos === 1 ? '' : 's'}${lista.length > activos ? ' · ' + (lista.length - activos) + ' anulado' + (lista.length - activos === 1 ? '' : 's') : ''}` : '';
+    $('#cod-filas').innerHTML = lista.length ? lista.map((u) => {
+      const e = eliteDe(u), pcs = Object.entries(u.pcs || {});
+      const elite = !e.tiene ? 'sin Elite' : e.tipo === 'regalo' ? 'de regalo' : (e.tipo === 'anual' ? 'anual' : 'mensual') + (e.alDia ? ' hasta ' : ' · VENCIÓ ') + fecha(e.hasta);
+      return `<tr data-uid="${esc(u.id)}">
+        <td><b style="font-family:ui-monospace,Consolas,monospace">${esc(u.codigo)}-…</b><small>creado ${fecha(u.creado)} · usado ${hace(u.ultimaVez)}</small></td>
+        <td><b>${esc(u.nombre) || '—'}</b><small>${esc(u.elitePack) || '—'} · ${elite}</small></td>
+        <td>${pcs.length ? pcs.map(([id, v]) => `<div>💻 ${esc(v && v.nombre || 'PC')}${u.pcActiva === id ? ' <small style="display:inline;color:var(--ok,#5d5)">en uso</small>' : ''}</div>`).join('') : '<small>ninguna todavía</small>'}<small>${pcs.length} de 2</small></td>
+        <td>${u.bloqueado ? '<span class="chip bloq">🚫 Anulado</span>' : '<span class="chip premium">✅ Activo</span>'}</td>
+        <td><div class="acciones">
+          ${pcs.length ? '<button data-c="liberar">🔓 Liberar PCs</button>' : ''}
+          ${u.bloqueado ? '<button class="oro" data-c="reactivar">♻️ Reactivar</button>' : '<button class="rojo" data-c="anular">🚫 Anular</button>'}
+        </div></td></tr>`;
+    }).join('') : '<tr><td colspan="5">Todavía no creaste ningún código.</td></tr>';
+  }
+  $('#b-cod-crear').onclick = async () => {
+    const pack = $('#cod-pack').value.trim(), nombre = $('#cod-nombre').value.trim(), tipo = $('#cod-tipo').value;
+    if (!/^[a-z0-9-]{2,40}$/.test(pack)) return avisar('Escribí o elegí el pack Elite del código (ej. p-nombre).');
+    if (!nombre) return avisar('Escribí para quién es el código (así lo reconocés en la lista).');
+    if (regalos.length && !regalos.some((t) => t.id === pack && t.elite) && !confirm(`"${pack}" no figura como pack Elite en packs-regalo.json. ¿Crear el código igual?`)) return;
+    const b = $('#b-cod-crear'); b.disabled = true; avisar('Creando el código…', true);
+    try {
+      let codigo, email, uid;
+      for (let i = 0; i < 4 && !uid; i++) { // si justo ese código ya existe (casi imposible), se prueba otro
+        const p1 = bloque(); codigo = `ELITE-${p1}-${bloque()}-${bloque()}`; email = `elite-${p1.toLowerCase()}@codigo.tikliveauto.app`;
+        try { uid = (await A.createUserWithEmailAndPassword(appCodigos(), email, codigo)).user.uid; }
+        catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; }
+      }
+      try { await A.signOut(appCodigos()); } catch {}
+      if (!uid) throw new Error('no se pudo generar un código libre, probá de nuevo');
+      let hasta = null;
+      if (tipo !== 'regalo') { const h = new Date(); if (tipo === 'anual') h.setFullYear(h.getFullYear() + 1); else h.setMonth(h.getMonth() + 1); hasta = F.Timestamp.fromDate(h); }
+      await F.setDoc(F.doc(db, 'usuarios', uid), { email, nombre, sinCorreo: true, codigo: codigo.split('-').slice(0, 2).join('-'), plan: 'gratis',
+        elitePack: pack, eliteTipo: tipo, eliteHasta: hasta, packsRegalo: [pack], creado: F.Timestamp.now() });
+      codigoMostrado = { codigo, nombre };
+      $('#cod-nuevo-quien').textContent = nombre; $('#cod-nuevo-txt').textContent = codigo; $('#cod-nuevo').classList.remove('oculto');
+      $('#cod-nombre').value = '';
+      await cargar(); avisar('🔑 Código Elite creado para ' + nombre, true);
+    } catch (e) {
+      avisar('No se pudo crear el código: ' + (e.code === 'auth/password-does-not-meet-requirements' ? 'la "Política de contraseñas" de Firebase no acepta el código (mirá Authentication → Configuración).' : e.code === 'permission-denied' ? 'las reglas de Firebase no dejan crear la ficha (¿publicaste las reglas nuevas?).' : (e.code || e.message)));
+    } finally { b.disabled = false; }
+  };
+  const copiar = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); avisar(ok, true); } catch { avisar('No se pudo copiar: seleccioná el código con el mouse y copialo a mano.'); } };
+  $('#b-cod-copiar').onclick = () => codigoMostrado && copiar(codigoMostrado.codigo, '📋 Código copiado');
+  $('#b-cod-copiar-msj').onclick = () => codigoMostrado && copiar(`¡Hola ${codigoMostrado.nombre}! Este es tu código Elite de TIKLIVEauto:\n\n${codigoMostrado.codigo}\n\nAbrí el programa, tocá "🔑 Tengo un código Elite" y pegalo. Sirve en 2 computadoras. No lo compartas: es tu llave.`, '💬 Mensaje copiado: pegalo en WhatsApp');
+  $('#b-cod-cerrar').onclick = () => { codigoMostrado = null; $('#cod-nuevo-txt').textContent = ''; $('#cod-nuevo').classList.add('oculto'); };
+  $('#cod-filas').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-c]'); if (!b) return;
+    const u = usuarios.find((x) => x.id === b.closest('tr').dataset.uid); if (!u) return;
+    const quien = `${u.codigo}-… (${u.nombre || 'sin nombre'})`, c = b.dataset.c;
+    if (c === 'liberar') {
+      if (!confirm(`¿Liberar las PCs del código ${quien}? Quedan los 2 lugares libres: las próximas 2 compus que entren con el código los ocupan (si una de las viejas sigue prendida, vuelve a ocupar su lugar sola).`)) return;
+      return guardar(u, { pcs: F.deleteField(), pcActiva: F.deleteField() }, `🔓 PCs liberadas del código ${quien}`);
+    }
+    if (c === 'anular') {
+      if (!confirm(`¿Anular el código ${quien}? Se le apaga lo Elite al instante. Lo podés reactivar después.`)) return;
+      return guardar(u, { bloqueado: true }, `🚫 Código anulado: ${quien}`);
+    }
+    if (c === 'reactivar') return guardar(u, { bloqueado: false }, `♻️ Código reactivado: ${quien}`);
+  });
+
   $('#b-regalo-llave').onclick = async () => {
     const id = $('#regalo-pack').value, llave = $('#regalo-llave').value.trim();
     if (!id) return avisar('Primero elegí el pack de regalo.');
