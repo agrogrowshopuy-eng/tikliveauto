@@ -33,6 +33,19 @@
         { "archivo": "tem_p-ninja_quiereme.webm", "nombre": "QUIÉREME", "cuando": "Te mandan un Quiéreme (Heart Me)" },
         { "archivo": "tem_p-ninja_compartir.webm", "nombre": "COMPARTIR LIVE", "cuando": "Alguien comparte tu LIVE" }
       ]
+    },
+    {
+      "id": "e-4mtx7g7",
+      "nombre": "Pack especial",
+      "emoji": "✨",
+      "pack": true,
+      "soloRegalo": true,
+      "elite": true,
+      "requierePremium": false,
+      "descripcion": "",
+      "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-4mtx7g7.tlpack",
+      "tamano": 297486985,
+      "sha256": "4fe15372c45aa018b0d343f8d045e15a6319d6bacf5302d8c62e0aac93056f23"
     }
   ]
 }
