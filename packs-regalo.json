@@ -46,6 +46,21 @@
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-4mtx7g7.tlpack",
       "tamano": 297486985,
       "sha256": "4fe15372c45aa018b0d343f8d045e15a6319d6bacf5302d8c62e0aac93056f23"
+    },
+    {
+      "id": "e-ga58fcx",
+      "nombre": "Pack especial 2",
+      "emoji": "✨",
+      "pack": true,
+      "soloRegalo": true,
+      "elite": true,
+      "requierePremium": false,
+      "soloPacks": ["p-one-piece", "p-street-fighter", "p-enigmas"],
+      "sinRobots": true,
+      "descripcion": "",
+      "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-ga58fcx.tlpack",
+      "tamano": 632159766,
+      "sha256": "3319303f057dd3d0fc71bde5050d6991182eb1647bac114aef60aa9b73569c3e"
     }
   ]
 }
