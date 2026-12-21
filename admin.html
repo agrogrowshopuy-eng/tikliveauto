@@ -136,6 +136,24 @@
         <tbody id="cod-filas"><tr><td colspan="5">Cargando…</td></tr></tbody>
       </table></div>
     </details>
+    <details class="buscar" id="caja-ia" style="padding:10px 12px;max-width:760px;margin-bottom:12px">
+      <!-- 🤖 21-12-2026: la IA (DeepSeek) que charla con las mascotas Elite usa TU clave, guardada en la nube (Railway).
+           La clave nunca se muestra entera ni llega a las PCs de los clientes. Cambiarla acá no necesita versión nueva. -->
+      <summary><b>🤖 IA de los Elite</b> <small id="estado-ia"></small></summary>
+      <p style="margin:8px 0;color:var(--suave);font-size:14px">Las mascotas Elite charlan con <b>tu</b> clave de DeepSeek. Se guarda en la nube y nunca se muestra entera. Si un cliente pega su propia clave en su programa, usa la de él.</p>
+      <div class="acciones" style="align-items:center">
+        <input id="ia-clave" type="password" autocomplete="off" placeholder="Pegá la clave nueva (sk-…)" style="flex:1;min-width:220px;padding:8px 10px;border-radius:9px;border:1px solid var(--borde);background:#070d19;color:var(--texto)">
+        <button class="oro" id="b-ia-clave" type="button">Guardar clave</button>
+      </div>
+      <div class="acciones" style="align-items:center;margin-top:8px">
+        <span>Tope de charlas por día por cliente:</span> <input id="ia-tope" type="number" min="1" max="5000" style="width:90px;padding:6px 8px;border-radius:9px;border:1px solid var(--borde);background:#070d19;color:var(--texto)">
+        <button id="b-ia-tope" type="button">Guardar tope</button>
+        <button id="b-ia-reintentar" type="button">🔄 Ya cargué saldo: probar de nuevo</button>
+        <button id="b-ia-ver" type="button">Actualizar</button>
+      </div>
+      <div id="ia-msg" class="aviso msg"></div>
+      <div id="ia-hoy" style="font-size:14px"></div>
+    </details>
     <input class="buscar" id="buscar" placeholder="🔎 Buscar por email o nombre…">
     <div class="aviso msg" id="aviso"></div>
     <div class="tabla"><table>
@@ -501,6 +519,37 @@
   $('#b-google').onclick = async () => {
     try { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await A.signInWithPopup(auth, p); }
     catch (e) { const a = $('#aviso-entrar'); a.textContent = 'No se pudo entrar: ' + (e.code || e.message); a.className = 'aviso mal'; }
+  };
+  // 🤖 IA de los Elite (21-12-2026): habla con la nube (nube/ia.js) con el token de la cuenta del dueño
+  const URL_IA = (CFG.nubeUrl || 'https://nube-production-3662.up.railway.app') + '/ia/admin';
+  async function ia(cambio) {
+    const msg = $('#ia-msg');
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const r = await fetch(URL_IA, cambio ? { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(cambio) } : { headers: { Authorization: 'Bearer ' + token } });
+      const j = await r.json();
+      if (j.error === 'soloAdmin') { msg.textContent = 'Solo la cuenta de administrador (con el correo confirmado).'; msg.className = 'aviso msg mal'; return; }
+      const FALLA = { sinSaldo: '💳 SIN SALDO: cargá saldo en platform.deepseek.com (Top up) y tocá "Ya cargué saldo". Mientras tanto los clientes ven el pedido de su propia clave.', claveMala: '🔑 DeepSeek no acepta la clave: pegá una nueva.' };
+      $('#estado-ia').textContent = j.tieneClave ? (j.falla ? '⚠️ ' + (j.falla === 'sinSaldo' ? 'sin saldo' : 'clave mala') : `✅ clave ${j.claveVista} · ${j.total} charlas hoy`) : '⚠️ sin clave';
+      $('#ia-tope').value = j.tope;
+      const ERR = { claveMala: '❌ DeepSeek NO aceptó esa clave. No la guardé: sigue la anterior.', sinSaldo: '❌ Esa clave no tiene saldo. No la guardé: sigue la anterior.', noResponde: '❌ DeepSeek no respondió. Probá de nuevo en un rato.' };
+      if (j.ok === false) { msg.textContent = ERR[j.error] || 'No se pudo.'; msg.className = 'aviso msg mal'; }
+      else if (cambio) { msg.textContent = '✅ Guardado. Ya lo usan todos los Elite (no hace falta versión nueva).'; msg.className = 'aviso msg bien'; }
+      else if (j.falla) { msg.textContent = FALLA[j.falla]; msg.className = 'aviso msg mal'; }
+      else if (!j.tieneClave) { msg.textContent = 'Todavía no hay clave: pegala arriba.'; msg.className = 'aviso msg mal'; }
+      else { msg.textContent = ''; msg.className = 'aviso msg'; }
+      $('#ia-hoy').innerHTML = `<p>Hoy (${esc(j.dia)}): <b>${j.total}</b> charlas en total.</p>` + (j.hoy.length ? '<table style="min-width:0"><tr><th>Cuenta</th><th>Charlas hoy</th></tr>' + j.hoy.map((x) => `<tr><td>${esc(x.email)}</td><td>${x.n} de ${j.tope}</td></tr>`).join('') + '</table>' : '');
+    } catch (e) { msg.textContent = 'No se pudo hablar con la nube: ' + e.message; msg.className = 'aviso msg mal'; }
+  }
+  $('#caja-ia').addEventListener('toggle', () => { if ($('#caja-ia').open) ia(); });
+  $('#b-ia-ver').onclick = () => ia();
+  $('#b-ia-reintentar').onclick = () => ia({ reintentar: true });
+  $('#b-ia-tope').onclick = () => { const n = Math.round(+$('#ia-tope').value); if (n >= 1 && n <= 5000) ia({ tope: n }); };
+  $('#b-ia-clave').onclick = async () => {
+    const k = $('#ia-clave').value.trim();
+    if (!/^sk-[A-Za-z0-9_-]{10,}$/.test(k)) { $('#ia-msg').textContent = 'Esa no parece una clave de DeepSeek (empieza con sk-).'; $('#ia-msg').className = 'aviso msg mal'; return; }
+    $('#ia-msg').textContent = 'Probando la clave con DeepSeek…'; $('#ia-msg').className = 'aviso msg';
+    await ia({ clave: k }); $('#ia-clave').value = '';
   };
   A.onAuthStateChanged(auth, (u) => {
     $('#v-entrar').classList.toggle('oculto', !!u);
