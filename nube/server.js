@@ -350,6 +350,8 @@ setInterval(() => {
 // =============================================================
 const app = express();
 app.use((req, res, next) => { res.set('access-control-allow-origin', '*'); next(); });
+// 🤖 21-12-2026: IA incluida de los Elite (clave de DeepSeek del dueño + tope por día). Ver ia.js
+require('./ia')(app, { ADMIN, CARPETA, FIREBASE_API_KEY, express });
 app.get('/', (req, res) => res.json({ ok: true, servicio: 'TIKLIVEauto Nube', salas: salas.size }));
 app.get('/voz/:id.mp3', (req, res) => {
   const a = audios.get(req.params.id);
