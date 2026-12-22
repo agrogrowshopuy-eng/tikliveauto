@@ -59,8 +59,53 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-ga58fcx.tlpack",
-      "tamano": 632158205,
-      "sha256": "26db9c5562f06a9328af1cc71d44524bf93f3d4dffc9afa8a4635693c854542d"
+      "tamano": 968506890,
+      "sha256": "a821b59d8089b7415f789cfef7008285ebde7443246e2bdd3414d55c762da973"
+    },
+    {
+      "id": "e-33zx7uu",
+      "nombre": "Pack especial 3",
+      "emoji": "✨",
+      "pack": true,
+      "soloRegalo": true,
+      "elite": true,
+      "requierePremium": false,
+      "soloPacks": [],
+      "sinRobots": true,
+      "descripcion": "",
+      "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-33zx7uu.tlpack",
+      "tamano": 320436610,
+      "sha256": "e06bd3ae35adad4c0e1aa8d3c4e151d3f4b76f3786c8d05368a2a2ae5d8c9b21"
+    },
+    {
+      "id": "e-vtx2vmr",
+      "nombre": "Pack especial 4",
+      "emoji": "✨",
+      "pack": true,
+      "soloRegalo": true,
+      "elite": true,
+      "requierePremium": false,
+      "soloPacks": [],
+      "sinRobots": true,
+      "descripcion": "",
+      "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-vtx2vmr.tlpack",
+      "tamano": 278938109,
+      "sha256": "cbd97d181a08e5a6357d51af74a2e81ddf36b131172a342d1406750e7ad6bc0b"
+    },
+    {
+      "id": "e-gg443ec",
+      "nombre": "Pack especial 5",
+      "emoji": "✨",
+      "pack": true,
+      "soloRegalo": true,
+      "elite": true,
+      "requierePremium": false,
+      "soloPacks": [],
+      "sinRobots": true,
+      "descripcion": "",
+      "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-gg443ec.tlpack",
+      "tamano": 365601086,
+      "sha256": "bb8d564db02d77a3031fda86779f291579c97569cf5e2174c17280daeb835bd0"
     }
   ]
 }
