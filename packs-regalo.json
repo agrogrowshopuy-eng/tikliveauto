@@ -59,8 +59,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-ga58fcx.tlpack",
-      "tamano": 968506890,
-      "sha256": "a821b59d8089b7415f789cfef7008285ebde7443246e2bdd3414d55c762da973"
+      "tamano": 755452722,
+      "sha256": "d58b9583f3dfb9444164eabb741e5a05a49540b3d0e7610c465393c17f194067"
     },
     {
       "id": "e-33zx7uu",
@@ -74,8 +74,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-33zx7uu.tlpack",
-      "tamano": 320436610,
-      "sha256": "e06bd3ae35adad4c0e1aa8d3c4e151d3f4b76f3786c8d05368a2a2ae5d8c9b21"
+      "tamano": 485216240,
+      "sha256": "94970169f893bf6d8d991cde4ff7cb9a597f24dbf2353141b080e21baa035497"
     },
     {
       "id": "e-vtx2vmr",
@@ -89,8 +89,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-vtx2vmr.tlpack",
-      "tamano": 278938109,
-      "sha256": "cbd97d181a08e5a6357d51af74a2e81ddf36b131172a342d1406750e7ad6bc0b"
+      "tamano": 394118689,
+      "sha256": "a8c6275ec03e945587d0e18753d9b3783a3b274bc8fb597b9d2fa878b3cf48d4"
     },
     {
       "id": "e-gg443ec",
@@ -104,8 +104,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-gg443ec.tlpack",
-      "tamano": 365601086,
-      "sha256": "bb8d564db02d77a3031fda86779f291579c97569cf5e2174c17280daeb835bd0"
+      "tamano": 515086946,
+      "sha256": "4aeb30447d932798eb03cce484fe9ec1cec646e7401253a84279228420ab140a"
     }
   ]
 }
