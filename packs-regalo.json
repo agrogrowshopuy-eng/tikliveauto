@@ -44,8 +44,8 @@
       "requierePremium": false,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-4mtx7g7.tlpack",
-      "tamano": 327321237,
-      "sha256": "0d2c379e9fa1868dfbdc60b5c4b55da2bccf7da81b11a0e75dec7399479a0c88"
+      "tamano": 250546332,
+      "sha256": "da455438fb903905cc08016c98eaa42fa8cd223888cf0c561bfec038eacd3055"
     },
     {
       "id": "e-ga58fcx",
@@ -59,8 +59,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-ga58fcx.tlpack",
-      "tamano": 687757632,
-      "sha256": "17c047024d8fe0660a464684d315e93266032e8e4918e8fa24c8223afea78348"
+      "tamano": 792898314,
+      "sha256": "7111dbcf94ca74b8215bc976b353386a42e1330d1ca440bb995368e722098f6e"
     },
     {
       "id": "e-33zx7uu",
@@ -74,8 +74,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-33zx7uu.tlpack",
-      "tamano": 394198181,
-      "sha256": "0e088ae4b899c3c791bffef93e5e74799c30db53bea8507a7ec30f706c09545d"
+      "tamano": 304384674,
+      "sha256": "dec2705ceb871b0c74463b98b7a5df5dac12180df4d1278b1fcaec5a58e87494"
     },
     {
       "id": "e-vtx2vmr",
@@ -89,8 +89,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-vtx2vmr.tlpack",
-      "tamano": 357135980,
-      "sha256": "b4e2bc5b09c640915c0b2e5599b8540188385c286c5c377fdc518a17e3157473"
+      "tamano": 247539128,
+      "sha256": "8dd3f8d397f6e62d29609244695ec3d6b3d7c455e92571199e545fc94adaa97c"
     },
     {
       "id": "e-gg443ec",
@@ -104,8 +104,8 @@
       "sinRobots": true,
       "descripcion": "",
       "paquete": "https://github.com/agrogrowshopuy-eng/tikliveauto/releases/download/regalos/e-gg443ec.tlpack",
-      "tamano": 539160334,
-      "sha256": "7d9d2e1fc4df8c2907aef6233ca1a3275dc8b08df48ed27a93d112320b522add"
+      "tamano": 429300900,
+      "sha256": "887083dbde363837252c62638eaff3c12a88379ef0c2472cd5abb539ae4c15f6"
     }
   ]
 }
